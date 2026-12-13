@@ -1,13 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
-
-    rust-overlay = {
-      type = "github";
-      owner = "oxalica";
-      repo = "rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     systems = {
       type = "github";
       owner = "nix-systems";
@@ -19,7 +12,6 @@
     {
       self,
       nixpkgs,
-      rust-overlay,
       systems,
     }:
     let
@@ -29,13 +21,13 @@
       formatter = eachSystem (
         system:
         let
-          pkgs = nixpkgs.legacyPackages.${system}.extend rust-overlay.overlays.default;
+          pkgs = nixpkgs.legacyPackages.${system};
         in
         pkgs.writeShellApplication {
           name = "format";
           runtimeInputs = builtins.attrValues {
             inherit (pkgs) nixfmt fd;
-            inherit (pkgs.rust-bin.nightly.latest) rustfmt;
+            rustfmt = pkgs.rustfmt.override { asNightly = true; };
           };
           text = ''
             fd "$@" -t f -e nix -X nixfmt '{}'
@@ -58,7 +50,7 @@
       devShells = eachSystem (
         system:
         let
-          pkgs = nixpkgs.legacyPackages.${system}.extend rust-overlay.overlays.default;
+          pkgs = nixpkgs.legacyPackages.${system};
         in
         {
           default = pkgs.mkShell {
@@ -70,7 +62,7 @@
                 cargo-nextest
                 taplo
                 ;
-              inherit (pkgs.rust-bin.nightly.latest) rustfmt;
+              rustfmt = pkgs.rustfmt.override { asNightly = true; };
             };
           };
         }
