@@ -30,8 +30,8 @@
             rustfmt = pkgs.rustfmt.override { asNightly = true; };
           };
           text = ''
-            fd "$@" -t f -e nix -X nixfmt '{}'
-            fd "$@" -t f -e rs -X rustfmt '{}'
+            fd . "$@" -t f -e nix -X nixfmt '{}'
+            fd . "$@" -t f -e rs -X rustfmt '{}'
           '';
         }
       );
